@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>VitalTrack | Panel de escritorio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #1f9f75;
+      --primary-dark: #157357;
+      --bg: #f3f4f6;
+      --sidebar-bg: #020617;
+      --sidebar-soft: #0b1120;
+      --card-bg: #ffffff;
+      --border-soft: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --shadow-soft: 0 18px 35px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      width: 100%;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: radial-gradient(circle at 0 0, #064e3b, #020617);
+      color: #e5e7eb;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 4px 0 25px rgba(15, 23, 42, 0.5);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-logo-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #bbf7d0, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #022c22;
+      box-shadow: 0 10px 25px rgba(22, 163, 74, 0.55);
+    }
+
+    .sidebar-logo-title {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-size: 18px;
+    }
+
+    .sidebar-logo-sub {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #9ca3af;
+      margin: 10px 4px 4px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-item {
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #d1d5db;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.14s ease, border 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    }
+
+    .sidebar-item span.icon {
+      font-size: 16px;
+      width: 18px;
+      text-align: center;
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-color: rgba(16, 185, 129, 0.7);
+      color: #ecfdf5;
+      transform: translateX(2px);
+      box-shadow: 0 12px 25px rgba(16, 185, 129, 0.45);
+    }
+
+    .sidebar-item:hover:not(.active) {
+      background: var(--sidebar-soft);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: #9ca3af;
+      border-top: 1px solid rgba(55, 65, 81, 0.9);
+      padding-top: 10px;
+    }
+
+    .sidebar-user {
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      padding: 2px 8px;
+      font-size: 11px;
+      color: #e5e7eb;
+    }
+
+    .sidebar-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+    }
+
+    .main {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left h1 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .topbar-left p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .pill strong {
+      color: var(--text);
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 9px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .card-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    .layout-two {
+      display: grid;
+      grid-template-columns: 2.1fr 1.3fr;
+      gap: 12px;
+    }
+
+    .chart-placeholder {
+      height: 220px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 0 0, #d1fae5, #e5e7eb);
+      border: 1px dashed rgba(148, 163, 184, 0.9);
+      padding: 10px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .chart-body {
+      position: absolute;
+      inset: 32px 10px 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .chart-bar {
+      flex: 1;
+      border-radius: 999px 999px 4px 4px;
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      opacity: 0.9;
+    }
+
+    .chart-bar.low {
+      height: 40%;
+      background: linear-gradient(180deg, #38bdf8, #0369a1);
+    }
+
+    .chart-bar.mid {
+      height: 65%;
+    }
+
+    .chart-bar.high {
+      height: 90%;
+    }
+
+    .chart-x-labels {
+      position: absolute;
+      inset-inline: 10px;
+      bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #4b5563;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    tr:hover td {
+      background: #f3f4ff;
+    }
+
+    .tag-role {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .tag-status {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .tag-status.inactive {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .btn-xs {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      background: #f9fafb;
+      margin-right: 4px;
+    }
+
+    .btn-xs.danger {
+      border-color: rgba(239, 68, 68, 0.7);
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .btn-xs.primary {
+      border-color: rgba(59, 130, 246, 0.7);
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+
+    .btn-main {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .filters-row input,
+    .filters-row select {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 4px 8px;
+      font-size: 12px;
+      background: #ffffff;
+    }
+
+    .routines-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1.4fr;
+      gap: 12px;
+    }
+
+    .list {
+      list-style: none;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .list-item {
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border 0.15s ease;
+    }
+
+    .list-item-selected {
+      border-color: #22c55e;
+      background: #ecfdf3;
+    }
+
+    .drag-chip {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px dashed #9ca3af;
+      color: #6b7280;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .day-card {
+      border-radius: 14px;
+      padding: 8px 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      cursor: pointer;
+      transition: background 0.15s ease, border 0.15s ease;
+    }
+
+    .day-card:hover {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    .day-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 11px;
+      color: #374151;
+    }
+
+    .chips-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    .chip-small {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      margin: 1px 2px 1px 0;
+    }
+
+    .meal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .meal-card {
+      border-radius: 16px;
+      padding: 8px 9px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+
+    .meal-title {
+      font-weight: 600;
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+
+    .meal-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .reports-layout {
+      display: grid;
+      grid-template-columns: 1.8fr 1.2fr;
+      gap: 12px;
+    }
+
+    .report-box {
+      border-radius: 16px;
+      padding: 10px 11px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-size: 12px;
+    }
+
+    .report-list {
+      list-style: none;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .report-list li {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #e5e7eb;
+      padding-bottom: 2px;
+    }
+
+    .recent-list {
+      list-style: none;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px dashed #e5e7eb;
+      padding-bottom: 4px;
+    }
+
+    .recent-main {
+      max-width: 270px;
+    }
+
+    .recent-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .recent-desc {
+      color: var(--muted);
+    }
+
+    .recent-meta {
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .comm-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1.1fr;
+      gap: 12px;
+    }
+
+    .chat-box {
+      border-radius: 18px;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      height: 270px;
+    }
+
+    .chat-header {
+      font-size: 12px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 6px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .msg.admin {
+      align-self: flex-end;
+      background: #22c55e;
+      color: #022c22;
+    }
+
+    .msg.user {
+      align-self: flex-start;
+      background: #111827;
+      border: 1px solid #4b5563;
+    }
+
+    .chat-input-row {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      padding: 5px 8px;
+      font-size: 12px;
+      background: #020617;
+      color: #e5e7eb;
+    }
+
+    .chat-input-row button {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+    }
+
+    .board {
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      padding: 10px 11px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .board-note {
+      border-radius: 14px;
+      padding: 6px 8px;
+      background: #f9fafb;
+      border-left: 3px solid #22c55e;
+    }
+
+    .board-note.red {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .board-note.yellow {
+      border-left-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .board-note-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .board-note-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-window {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.5);
+      font-size: 13px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .modal-field {
+      margin-bottom: 10px;
+    }
+
+    .modal-field label {
+      font-size: 12px;
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .modal-field input,
+    .modal-field select {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .modal-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-small {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #f9fafb;
+    }
+
+    .btn-small.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary-dark);
+    }
+
+    /* PERFIL */
+    .perfil-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1.2fr;
+      gap: 12px;
+    }
+
+    .perfil-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .perfil-field {
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .perfil-field label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .perfil-field input,
+    .perfil-field select {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #f9fafb;
+    }
+
+    .perfil-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .perfil-resumen-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .perfil-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #a7f3d0, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #064e3b;
+    }
+
+    .perfil-resumen-list {
+      list-style: none;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .perfil-resumen-list li {
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .perfil-tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    @media (max-width: 1000px) {
+      .layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .layout-two,
+      .routines-layout,
+      .reports-layout,
+      .comm-layout,
+      .perfil-layout {
+        grid-template-columns: minmax(0,1fr);
+      }
+      .calendar-grid, .meal-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 8px;
+      }
+      .sidebar-menu {
+        flex-direction: row;
+        flex-wrap: nowrap;
+      }
+      .sidebar-footer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-circle">V</div>
+        <div>
+          <div class="sidebar-logo-title">VitalTrack</div>
+          <div class="sidebar-logo-sub">Panel escritorio</div>
+        </div>
+      </div>
+      <div class="sidebar-section-label">Módulos</div>
+      <ul class="sidebar-menu">
+        <li class="sidebar-item active" data-section="dashboard">
+          <span class="icon">📊</span> Dashboard
+        </li>
+        <li class="sidebar-item" data-section="usuarios">
+          <span class="icon">👥</span> Gestión de usuarios
+        </li>
+        <li class="sidebar-item" data-section="rutinas">
+          <span class="icon">🏋️</span> Rutinas de ejercicio
+        </li>
+        <li class="sidebar-item" data-section="planes">
+          <span class="icon">🥗</span> Planes alimenticios
+        </li>
+        <li class="sidebar-item" data-section="reportes">
+          <span class="icon">📈</span> Reportes de progreso
+        </li>
+        <li class="sidebar-item" data-section="comunicacion">
+          <span class="icon">💬</span> Comunicación
+        </li>
+        <li class="sidebar-item" data-section="perfil">
+          <span class="icon">👤</span> Perfil
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebar-name">Sesión activa</div>
+      <div class="sidebar-tag">
+        <span class="sidebar-dot"></span>
+        <span id="sidebar-role">Administrador</span>
+      </div>
+      <div style="margin-top:6px;">VitalTrack · 2025</div>
+      <div style="margin-top:8px;">
+        <button class="btn-small" style="width:100%;background:#dc2626;color:#f9fafb;border-color:#b91c1c;" onclick="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Panel de control</h1>
+        <p>Administra usuarios, rutinas, dietas, reportes y comunicación desde un solo lugar.</p>
+      </div>
+      <div class="topbar-right">
+        <div class="pill">
+          Rol actual: <strong id="top-role">Administrador</strong>
+        </div>
+        <div class="pill">
+          Hoy: <strong id="today-label">—</strong>
+        </div>
+        <div class="avatar" id="avatar-iniciales">AD</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="section-dashboard" class="section active">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Dashboard general</div>
+          <div class="section-subtitle">Resumen rápido de actividad, progreso y carga de trabajo.</div>
+        </div>
+        <button class="btn-main" onclick="actualizarDatosDashboard()">
+          Actualizar datos
+        </button>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-title">Usuarios activos</div>
+          <div class="card-value" id="dash-usuarios">1,280</div>
+          <div class="card-meta">
+            <span class="badge" id="dash-usuarios-meta">+134 este mes</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Rutinas asignadas</div>
+          <div class="card-value" id="dash-rutinas">312</div>
+          <div class="card-meta">Último cambio: hoy</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Progreso promedio</div>
+          <div class="card-value" id="dash-progreso">78%</div>
+          <div class="card-meta">Basado en últimos 30 días</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Calorías registradas hoy</div>
+          <div class="card-value" id="dash-kcal">23,540 kcal</div>
+          <div class="card-meta" id="dash-kcal-meta">Promedio: 1,840 kcal / usuario</div>
+        </div>
+      </div>
+
+      <div class="layout-two">
+        <div class="card">
+          <div class="section-title-row">
+            <div>
+              <div class="section-title" style="font-size:14px;">Progreso semanal</div>
+              <div class="section-subtitle">Usuarios que completan sus rutinas.</div>
+            </div>
+          </div>
+          <div class="chart-placeholder">
+            <div class="chart-title">Completitud de rutinas (7 días)</div>
+            <div class="chart-body">
+              <div class="chart-bar low"></div>
+              <div class="chart-bar mid"></div>
+              <div class="chart-bar high"></div>
+              <div class="chart-bar mid"></div>
+              <div class="chart-bar high"></div>
+              <div class="chart-bar mid"></div>
+              <div class="chart-bar low"></div>
+            </div>
+            <div class="chart-x-labels">
+              <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title-row">
+            <div>
+              <div class="section-title" style="font-size:14px;">Actividades recientes</div>
+              <div class="section-subtitle">Últimos movimientos en el sistema.</div>
+            </div>
+          </div>
+          <ul class="recent-list" id="recent-list">
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">+ Nuevo usuario: Ana López</div>
+                <div class="recent-desc">
+                  Se registró como <strong>miembro intermedio</strong>, asignada al entrenador
+                  <strong>María Torres</strong>. Su perfil incluye objetivo de pérdida de peso y horario matutino.
+                </div>
+              </div>
+              <span class="recent-meta">hace 5 min</span>
+            </li>
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">✓ Rutina actualizada · Grupo principiantes</div>
+                <div class="recent-desc">
+                  Se ajustó la rutina para reducir impacto en rodillas e incluir más trabajo de core.  
+                  El cambio afecta a <strong>18 usuarios</strong> en el grupo “Principiantes A”.
+                </div>
+              </div>
+              <span class="recent-meta">hace 18 min</span>
+            </li>
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">✓ Plan alimenticio ajustado · Juan Pérez</div>
+                <div class="recent-desc">
+                  Se actualizó su plan a <strong>definición ligera</strong>, reduciendo 200 kcal y
+                  ajustando macros a mayor proteína. También se registró su nuevo peso objetivo en su perfil.
+                </div>
+              </div>
+              <span class="recent-meta">hace 1 h</span>
+            </li>
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">↗ Reporte mensual generado</div>
+                <div class="recent-desc">
+                  El administrador descargó el reporte global de progreso. Incluye métricas de asistencia,
+                  cumplimiento de rutinas y evolución de peso por usuario.
+                </div>
+              </div>
+              <span class="recent-meta">hace 3 h</span>
+            </li>
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">⚠ Usuario inactivo 14 días · Luis R.</div>
+                <div class="recent-desc">
+                  El sistema marcó a Luis como <strong>inactivo</strong>. Se recomienda enviarle un mensaje
+                  de seguimiento o revisar si desea pausar su membresía.
+                </div>
+              </div>
+              <span class="recent-meta">hace 1 día</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- GESTIÓN DE USUARIOS -->
+    <section id="section-usuarios" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Gestión de usuarios</div>
+          <div class="section-subtitle">Alta, baja y edición de miembros y entrenadores.</div>
+        </div>
+        <button class="btn-main" onclick="abrirModalUsuario(null)">
+          + Nuevo usuario
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div>Búsqueda:
+          <input type="text" id="filter-nombre" placeholder="Nombre o correo" oninput="renderUsuarios()">
+        </div>
+        <div>Rol:
+          <select id="filter-rol" onchange="renderUsuarios()">
+            <option value="">Todos</option>
+            <option value="Miembro">Miembro</option>
+            <option value="Entrenador">Entrenador</option>
+          </select>
+        </div>
+        <div>Estado:
+          <select id="filter-estado" onchange="renderUsuarios()">
+            <option value="">Todos</option>
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <table id="tabla-usuarios">
+          <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+          </thead>
+          <tbody id="usuarios-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RUTINAS DE EJERCICIO -->
+    <section id="section-rutinas" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Rutinas de ejercicio</div>
+          <div class="section-subtitle">Creación y asignación de planes de entrenamiento por usuario.</div>
+        </div>
+        <button class="btn-main" onclick="alert('Este botón puede usarse para guardar la rutina completa (simulado)')">
+          Guardar rutina semanal
+        </button>
+      </div>
+
+      <div class="routines-layout">
+        <div class="card">
+          <div class="section-title-row">
+            <div>
+              <div class="section-title" style="font-size:14px;">Banco de ejercicios</div>
+              <div class="section-subtitle">Selecciona un ejercicio y haz clic en un día para asignarlo.</div>
+            </div>
+          </div>
+
+          <div class="filters-row" style="margin-bottom:6px;">
+            <input type="text" id="new-ex-name" placeholder="Nombre del ejercicio">
+            <input type="text" id="new-ex-detail" placeholder="Zona / series">
+            <button class="btn-xs primary" onclick="agregarEjercicio()">Agregar ejercicio</button>
+          </div>
+
+          <ul class="list" id="lista-ejercicios"></ul>
+        </div>
+
+        <div class="card">
+          <div class="section-title-row">
+            <div>
+              <div class="section-title" style="font-size:14px;">Calendario semanal</div>
+              <div class="section-subtitle">Haz clic en un día para agregar el ejercicio seleccionado.</div>
+            </div>
+            <select style="font-size:11px;border-radius:999px;border:1px solid #d1d5db;padding:3px 8px;">
+              <option>Juan Pérez</option>
+              <option>Ana López</option>
+              <option>Usuario ejemplo</option>
+            </select>
+          </div>
+
+          <div class="calendar-grid">
+            <div class="day-card" data-dia="Lunes">
+              <div class="day-title">Lunes</div>
+              <div class="chips-container" data-dia-chips="Lunes"></div>
+            </div>
+            <div class="day-card" data-dia="Martes">
+              <div class="day-title">Martes</div>
+              <div class="chips-container" data-dia-chips="Martes"></div>
+            </div>
+            <div class="day-card" data-dia="Miércoles">
+              <div class="day-title">Miércoles</div>
+              <div class="chips-container" data-dia-chips="Miércoles"></div>
+            </div>
+            <div class="day-card" data-dia="Jueves">
+              <div class="day-title">Jueves</div>
+              <div class="chips-container" data-dia-chips="Jueves"></div>
+            </div>
+            <div class="day-card" data-dia="Viernes">
+              <div class="day-title">Viernes</div>
+              <div class="chips-container" data-dia-chips="Viernes"></div>
+            </div>
+            <div class="day-card" data-dia="Sábado">
+              <div class="day-title">Sábado</div>
+              <div class="chips-container" data-dia-chips="Sábado"></div>
+            </div>
+            <div class="day-card" data-dia="Domingo">
+              <div class="day-title">Domingo</div>
+              <div class="chips-container" data-dia-chips="Domingo"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANES ALIMENTICIOS -->
+    <section id="section-planes" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Planes alimenticios</div>
+          <div class="section-subtitle">Control de dietas por usuario, calorías y tiempos de comida.</div>
+        </div>
+        <button class="btn-main" onclick="guardarPlanDia()">
+          Guardar plan del día
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div>Usuario:
+          <select>
+            <option>Juan Pérez</option>
+            <option>Ana López</option>
+            <option>Usuario ejemplo</option>
+          </select>
+        </div>
+        <div>Objetivo:
+          <select>
+            <option>Pérdida de peso</option>
+            <option>Mantenimiento</option>
+            <option>Ganancia muscular</option>
+          </select>
+        </div>
+        <div>Día de la semana:
+          <select id="plan-dia-select">
+            <option>Lunes</option>
+            <option>Martes</option>
+            <option>Miércoles</option>
+            <option>Jueves</option>
+            <option>Viernes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filters-row" style="margin-bottom:10px;">
+        <select id="meal-type">
+          <option value="Desayuno">Desayuno</option>
+          <option value="Comida">Comida</option>
+          <option value="Cena">Cena</option>
+          <option value="Snack">Snack</option>
+        </select>
+        <input type="text" id="meal-desc" placeholder="Descripción del platillo">
+        <input type="number" id="meal-kcal" placeholder="kcal" style="max-width:80px;">
+        <input type="time" id="meal-hora" value="08:00">
+        <button class="btn-xs primary" onclick="agregarComida()">Agregar comida</button>
+      </div>
+
+      <div id="meal-grid" class="meal-grid"></div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="section-title-row">
+          <div>
+            <div class="section-title" style="font-size:14px;">Resumen nutricional diario</div>
+            <div class="section-subtitle" style="font-size:11px;">Se compara el total actual del plan con tus macros objetivo.</div>
+          </div>
+          <button class="btn-xs primary" onclick="abrirMacrosModal()">
+            Ajustar macros
+          </button>
+        </div>
+        <table>
+          <thead>
+          <tr>
+            <th>Calorías totales</th>
+            <th>Proteínas</th>
+            <th>Carbohidratos</th>
+            <th>Grasas</th>
+            <th>Estado</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td id="res-kcal">1,780 kcal</td>
+            <td id="res-prot">110 g</td>
+            <td id="res-carb">190 g</td>
+            <td id="res-gras">55 g</td>
+            <td><span class="tag-status" id="res-estado">Dentro del objetivo</span></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPORTES -->
+    <section id="section-reportes" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Reportes de progreso</div>
+          <div class="section-subtitle">Genera informes semanales y mensuales con métricas clave.</div>
+        </div>
+        <button class="btn-main" onclick="alert('Simulado: exportar reporte a PDF')">
+          Exportar a PDF
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div>Rango de fechas:
+          <input type="date" id="rep-desde">
+          <input type="date" id="rep-hasta">
+        </div>
+        <div>Usuario / grupo:
+          <select>
+            <option>Todos los usuarios</option>
+            <option>Grupo principiantes</option>
+            <option>Grupo avanzados</option>
+          </select>
+        </div>
+        <div>Tipo de reporte:
+          <select>
+            <option>Semanal</option>
+            <option>Mensual</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="reports-layout">
+        <div class="card">
+          <div class="chart-placeholder">
+            <div class="chart-title">Peso y % de grasa corporal (ejemplo)</div>
+            <div class="chart-body">
+              <div class="chart-bar high"></div>
+              <div class="chart-bar mid"></div>
+              <div class="chart-bar mid"></div>
+              <div class="chart-bar low"></div>
+            </div>
+            <div class="chart-x-labels">
+              <span>Semana 1</span><span>Semana 2</span><span>Semana 3</span><span>Semana 4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-box">
+          <strong>Resumen del reporte simulado</strong>
+          <ul class="report-list">
+            <li><span>Usuarios con progreso ≥ 80%</span><span>64</span></li>
+            <li><span>Promedio de sesiones completadas</span><span>4.2 / semana</span></li>
+            <li><span>Usuarios activos este mes</span><span>1,280</span></li>
+            <li><span>Planes alimenticios actualizados</span><span>43</span></li>
+            <li><span>Alertas por inactividad</span><span>19</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMUNICACION -->
+    <section id="section-comunicacion" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Comunicación interna</div>
+          <div class="section-subtitle">Mensajes entre entrenadores, administradores y usuarios.</div>
+        </div>
+        <button class="btn-main" onclick="alert('Simulado: enviar aviso general')">
+          + Nuevo aviso
+        </button>
+      </div>
+
+      <div class="comm-layout">
+        <div class="chat-box">
+          <div class="chat-header">
+            <div>Chat rápido · <strong>Usuario: Juan Pérez</strong></div>
+            <div style="font-size:11px;color:#9ca3af;">Simulación</div>
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg user">Hola coach, ¿podemos ajustar la rutina de piernas?</div>
+            <div class="msg admin">Claro, Juan. Mañana te agrego más trabajo de glúteo y menos impacto.</div>
+            <div class="msg user">Perfecto, gracias 🙌</div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Escribe un mensaje (simulado)...">
+            <button onclick="enviarMensaje()">Enviar</button>
+          </div>
+        </div>
+
+        <div class="board">
+          <div class="section-title" style="font-size:14px;">Muro de avisos</div>
+
+          <div class="board-note yellow">
+            <div class="board-note-title">Mantenimiento de equipos</div>
+            <div class="board-note-meta">Viernes 29 · 08:00–11:00 h</div>
+            <div>Algunas máquinas de cardio estarán fuera de servicio por mantenimiento preventivo.</div>
+          </div>
+
+          <div class="board-note">
+            <div class="board-note-title">Nuevo horario de clases funcionales</div>
+            <div class="board-note-meta">Empieza el lunes · Sala 2</div>
+            <div>Agregamos sesiones a las 7:00 h y 19:00 h. Ideal para usuarios que trabajan en turno completo.</div>
+          </div>
+
+          <div class="board-note red">
+            <div class="board-note-title">Aviso importante de salud</div>
+            <div class="board-note-meta">Recordatorio obligatorio</div>
+            <div>Todos los usuarios deben actualizar su cuestionario médico una vez al año.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section id="section-perfil" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Perfil del administrador</div>
+          <div class="section-subtitle">Actualiza tus datos personales y preferencias del panel.</div>
+        </div>
+      </div>
+
+      <div class="perfil-layout">
+        <!-- Formulario -->
+        <div class="card">
+          <div class="section-title" style="font-size:14px;margin-bottom:8px;">Información personal</div>
+
+          <div class="perfil-field">
+            <label>Nombre completo</label>
+            <input type="text" id="perfil-nombre" placeholder="Ej. Omar Oswaldo">
+          </div>
+
+          <div class="perfil-field">
+            <label>Correo de administrador</label>
+            <input type="email" id="perfil-correo" placeholder="admin@vitaltrack.com">
+          </div>
+
+          <div class="perfil-grid-2">
+            <div class="perfil-field">
+              <label>Rol en el sistema</label>
+              <select id="perfil-rol">
+                <option value="Administrador">Administrador</option>
+                <option value="Entrenador">Entrenador</option>
+              </select>
+            </div>
+            <div class="perfil-field">
+              <label>Centro / Gimnasio</label>
+              <input type="text" id="perfil-centro" placeholder="Ej. Vital Gym Palizada">
+            </div>
+          </div>
+
+          <div class="perfil-grid-2">
+            <div class="perfil-field">
+              <label>Ciudad</label>
+              <input type="text" id="perfil-ciudad" placeholder="Ej. Palizada, Campeche">
+            </div>
+            <div class="perfil-field">
+              <label>URL de foto (simulada)</label>
+              <input type="text" id="perfil-foto" placeholder="https://... (no se carga, es demo)">
+            </div>
+          </div>
+
+          <div class="section-title" style="font-size:13px;margin-top:4px;">Preferencias de panel</div>
+
+          <div class="perfil-grid-2">
+            <div class="perfil-field">
+              <label>Modo de visualización</label>
+              <select id="perfil-modo">
+                <option value="claro">Claro (actual)</option>
+                <option value="oscuro">Oscuro (decorativo)</option>
+              </select>
+              <small style="font-size:10px;color:var(--muted);">
+                El modo oscuro es solo decorativo en esta demo.
+              </small>
+            </div>
+            <div class="perfil-field">
+              <label>Unidad de peso preferida</label>
+              <select id="perfil-unidad">
+                <option value="kg">Kilogramos (kg)</option>
+                <option value="lb">Libras (lb)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="perfil-actions">
+            <button class="btn-small primary" onclick="guardarPerfil()">Guardar cambios</button>
+            <button class="btn-small" onclick="restablecerPerfil()">Restablecer</button>
+          </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="card">
+          <div class="section-title" style="font-size:14px;margin-bottom:6px;">Resumen de tu perfil</div>
+          <div class="perfil-resumen-header">
+            <div class="perfil-avatar" id="perfil-avatar">AD</div>
+            <div>
+              <div id="perfil-resumen-nombre" style="font-weight:600;">Admin Demo</div>
+              <div id="perfil-resumen-rol" style="font-size:12px;color:var(--muted);">Administrador · VitalTrack</div>
+            </div>
+          </div>
+
+          <span class="perfil-tag" id="perfil-resumen-centro">Centro no configurado</span>
+
+          <ul class="perfil-resumen-list">
+            <li><strong>Correo: </strong><span id="perfil-resumen-correo">admin@vitaltrack.com</span></li>
+            <li><strong>Ciudad: </strong><span id="perfil-resumen-ciudad">—</span></li>
+            <li><strong>Unidad de peso: </strong><span id="perfil-resumen-unidad">kg</span></li>
+            <li><strong>Modo: </strong><span id="perfil-resumen-modo">Claro</span></li>
+          </ul>
+
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+            Los datos de tu perfil se guardan localmente en este navegador (simulado con
+            <code>localStorage</code>) para que el panel recuerde tus preferencias.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL USUARIOS -->
+<div class="modal-backdrop" id="user-modal">
+  <div class="modal-window">
+    <div class="modal-title" id="user-modal-title">Editar usuario</div>
+    <div class="modal-sub">Modifica el nombre, rol, estado y correo del usuario.</div>
+
+    <div class="modal-field">
+      <label>Nombre completo</label>
+      <input type="text" id="modal-user-name">
+    </div>
+    <div class="modal-field">
+      <label>Correo</label>
+      <input type="email" id="modal-user-email">
+    </div>
+    <div class="modal-field">
+      <label>Rol</label>
+      <select id="modal-user-role">
+        <option value="Miembro">Miembro</option>
+        <option value="Entrenador">Entrenador</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>Estado</label>
+      <select id="modal-user-status">
+        <option value="Activo">Activo</option>
+        <option value="Inactivo">Inactivo</option>
+      </select>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-small" onclick="cerrarModalUsuario()">Cancelar</button>
+      <button class="btn-small primary" onclick="guardarUsuario()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MACROS -->
+<div class="modal-backdrop" id="macros-modal">
+  <div class="modal-window">
+    <div class="modal-title">Ajustar macros objetivo</div>
+    <div class="modal-sub">Define las metas diarias de calorías y macronutrientes para este plan.</div>
+
+    <div class="modal-field">
+      <label>Calorías objetivo (kcal)</label>
+      <input type="number" id="macros-kcal">
+    </div>
+    <div class="modal-field">
+      <label>Proteínas (g)</label>
+      <input type="number" id="macros-prot">
+    </div>
+    <div class="modal-field">
+      <label>Carbohidratos (g)</label>
+      <input type="number" id="macros-carb">
+    </div>
+    <div class="modal-field">
+      <label>Grasas (g)</label>
+      <input type="number" id="macros-gras">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-small" onclick="cerrarMacrosModal()">Cancelar</button>
+      <button class="btn-small primary" onclick="guardarMacros()">Guardar macros</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navegación
+  const sidebarItems = document.querySelectorAll('.sidebar-item');
+  const sections = document.querySelectorAll('.section');
+
+  sidebarItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const target = item.getAttribute('data-section');
+      sidebarItems.forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      sections.forEach(sec => {
+        if (sec.id === 'section-' + target) sec.classList.add('active');
+        else sec.classList.remove('active');
+      });
+    });
+  });
+
+  function setTodayLabel() {
+    const span = document.getElementById('today-label');
+    const hoy = new Date();
+    const opciones = { day: '2-digit', month: '2-digit', year: 'numeric' };
+    span.textContent = hoy.toLocaleDateString('es-MX', opciones);
+  }
+  setTodayLabel();
+
+  // Dashboard
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function actualizarDatosDashboard() {
+    const usuariosBase = 1200;
+    const usuariosVar = randInt(-30, 80);
+    const usuarios = usuariosBase + usuariosVar;
+    document.getElementById('dash-usuarios').textContent = usuarios.toLocaleString('es-MX');
+    document.getElementById('dash-usuarios-meta').textContent =
+      (usuariosVar >= 0 ? '+' : '') + usuariosVar + ' este mes';
+
+    const rutinas = randInt(280, 340);
+    document.getElementById('dash-rutinas').textContent = rutinas;
+
+    const progreso = randInt(70, 88);
+    document.getElementById('dash-progreso').textContent = progreso + '%';
+
+    const kcal = randInt(20000, 26000);
+    document.getElementById('dash-kcal').textContent = kcal.toLocaleString('es-MX') + ' kcal';
+    const prom = Math.round(kcal / randInt(10, 16));
+    document.getElementById('dash-kcal-meta').textContent =
+      'Promedio: ' + prom.toLocaleString('es-MX') + ' kcal / usuario';
+
+    alert('Datos del dashboard actualizados (simulado).');
+  }
+
+  // Usuarios
+  let usuariosData = [
+    { id: 1, nombre: 'Juan Pérez', correo: 'juan.perez@vitaltrack.com', rol: 'Miembro', estado: 'Activo' },
+    { id: 2, nombre: 'Ana López', correo: 'ana.lopez@vitaltrack.com', rol: 'Entrenador', estado: 'Activo' },
+    { id: 3, nombre: 'Luis Ramírez', correo: 'luis.ramirez@vitaltrack.com', rol: 'Miembro', estado: 'Inactivo' },
+    { id: 4, nombre: 'María Torres', correo: 'maria.torres@vitaltrack.com', rol: 'Entrenador', estado: 'Activo' }
+  ];
+  let usuarioEditandoId = null;
+
+  function renderUsuarios() {
+    const tbody = document.getElementById('usuarios-body');
+    const filtroTexto = (document.getElementById('filter-nombre')?.value || '').toLowerCase();
+    const filtroRol = document.getElementById('filter-rol')?.value || '';
+    const filtroEstado = document.getElementById('filter-estado')?.value || '';
+
+    tbody.innerHTML = '';
+
+    usuariosData.forEach(u => {
+      let visible = true;
+      if (filtroTexto && !(u.nombre.toLowerCase().includes(filtroTexto) || u.correo.toLowerCase().includes(filtroTexto))) visible = false;
+      if (filtroRol && u.rol !== filtroRol) visible = false;
+      if (filtroEstado && u.estado !== filtroEstado) visible = false;
+      if (!visible) return;
+
+      const tr = document.createElement('tr');
+
+      const tdNombre = document.createElement('td');
+      tdNombre.textContent = u.nombre;
+
+      const tdCorreo = document.createElement('td');
+      tdCorreo.textContent = u.correo;
+
+      const tdRol = document.createElement('td');
+      const spanRol = document.createElement('span');
+      spanRol.className = 'tag-role';
+      spanRol.textContent = u.rol;
+      tdRol.appendChild(spanRol);
+
+      const tdEstado = document.createElement('td');
+      const spanEst = document.createElement('span');
+      spanEst.className = 'tag-status' + (u.estado === 'Inactivo' ? ' inactive' : '');
+      spanEst.textContent = u.estado;
+      tdEstado.appendChild(spanEst);
+
+      const tdAcc = document.createElement('td');
+      const btnEdit = document.createElement('button');
+      btnEdit.className = 'btn-xs primary';
+      btnEdit.textContent = 'Editar';
+      btnEdit.onclick = () => abrirModalUsuario(u.id);
+
+      const btnEstado = document.createElement('button');
+      btnEstado.className = 'btn-xs' + (u.estado === 'Activo' ? ' danger' : '');
+      btnEstado.textContent = (u.estado === 'Activo') ? 'Desactivar' : 'Reactivar';
+      btnEstado.onclick = () => toggleEstadoUsuario(u.id);
+
+      tdAcc.appendChild(btnEdit);
+      tdAcc.appendChild(btnEstado);
+
+      tr.appendChild(tdNombre);
+      tr.appendChild(tdCorreo);
+      tr.appendChild(tdRol);
+      tr.appendChild(tdEstado);
+      tr.appendChild(tdAcc);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function abrirModalUsuario(id) {
+    usuarioEditandoId = id;
+    const modal = document.getElementById('user-modal');
+    const title = document.getElementById('user-modal-title');
+    const inputName = document.getElementById('modal-user-name');
+    const inputEmail = document.getElementById('modal-user-email');
+    const selectRole = document.getElementById('modal-user-role');
+    const selectStatus = document.getElementById('modal-user-status');
+
+    if (id === null) {
+      title.textContent = 'Nuevo usuario';
+      inputName.value = '';
+      inputEmail.value = '';
+      selectRole.value = 'Miembro';
+      selectStatus.value = 'Activo';
+    } else {
+      title.textContent = 'Editar usuario';
+      const u = usuariosData.find(x => x.id === id);
+      if (!u) return;
+      inputName.value = u.nombre;
+      inputEmail.value = u.correo;
+      selectRole.value = u.rol;
+      selectStatus.value = u.estado;
+    }
+
+    modal.style.display = 'flex';
+  }
+
+  function cerrarModalUsuario() {
+    document.getElementById('user-modal').style.display = 'none';
+  }
+
+  function guardarUsuario() {
+    const nombre = document.getElementById('modal-user-name').value.trim();
+    const correo = document.getElementById('modal-user-email').value.trim();
+    const rol = document.getElementById('modal-user-role').value;
+    const estado = document.getElementById('modal-user-status').value;
+
+    if (!nombre || !correo) {
+      alert('Nombre y correo son obligatorios.');
+      return;
+    }
+
+    if (usuarioEditandoId === null) {
+      const nuevoId = usuariosData.length ? Math.max(...usuariosData.map(u => u.id)) + 1 : 1;
+      usuariosData.push({ id: nuevoId, nombre, correo, rol, estado });
+    } else {
+      const u = usuariosData.find(x => x.id === usuarioEditandoId);
+      if (u) {
+        u.nombre = nombre;
+        u.correo = correo;
+        u.rol = rol;
+        u.estado = estado;
+      }
+    }
+
+    cerrarModalUsuario();
+    renderUsuarios();
+  }
+
+  function toggleEstadoUsuario(id) {
+    const u = usuariosData.find(x => x.id === id);
+    if (!u) return;
+    u.estado = (u.estado === 'Activo') ? 'Inactivo' : 'Activo';
+    renderUsuarios();
+  }
+
+  // Rutinas
+  let ejerciciosData = [
+    { id: 1, nombre: 'Sentadillas con barra', detalle: 'Fuerza · Piernas · 4x10', corto: 'Sentadillas' },
+    { id: 2, nombre: 'Press banca', detalle: 'Fuerza · Pecho · 4x8', corto: 'Press banca' },
+    { id: 3, nombre: 'Remo con mancuernas', detalle: 'Espalda · 3x12', corto: 'Remo manc.' },
+    { id: 4, nombre: 'Cinta de correr', detalle: 'Cardio · 20 min', corto: 'Cinta 20\'' },
+    { id: 5, nombre: 'Plancha abdominal', detalle: 'Core · 3x45s', corto: 'Plancha' }
+  ];
+  let ejercicioSeleccionadoId = null;
+
+  const diasSemana = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  let rutinaSemana = {
+    'Lunes': ['Sentadillas', 'Press banca'],
+    'Martes': ['Cinta 20\'', 'Plancha'],
+    'Miércoles': ['Remo manc.'],
+    'Jueves': ['Sentadillas', 'Press banca'],
+    'Viernes': ['Cardio suave'],
+    'Sábado': ['Estiramientos'],
+    'Domingo': ['Descanso']
+  };
+
+  function renderEjercicios() {
+    const lista = document.getElementById('lista-ejercicios');
+    lista.innerHTML = '';
+    ejerciciosData.forEach(ej => {
+      const li = document.createElement('li');
+      li.className = 'list-item' + (ej.id === ejercicioSeleccionadoId ? ' list-item-selected' : '');
+      li.onclick = () => seleccionarEjercicio(ej.id);
+
+      const info = document.createElement('div');
+      info.innerHTML = `<strong>${ej.nombre}</strong><br><small>${ej.detalle}</small>`;
+
+      const chip = document.createElement('span');
+      chip.className = 'drag-chip';
+      chip.textContent = 'Seleccionar';
+
+      li.appendChild(info);
+      li.appendChild(chip);
+      lista.appendChild(li);
+    });
+  }
+
+  function seleccionarEjercicio(id) {
+    ejercicioSeleccionadoId = id;
+    renderEjercicios();
+  }
+
+  function agregarEjercicio() {
+    const nombre = document.getElementById('new-ex-name').value.trim();
+    const detalle = document.getElementById('new-ex-detail').value.trim();
+
+    if (!nombre) {
+      alert('Escribe al menos el nombre del ejercicio.');
+      return;
+    }
+
+    const nuevoId = ejerciciosData.length ? Math.max(...ejerciciosData.map(e => e.id)) + 1 : 1;
+    const corto = nombre.length > 14 ? nombre.slice(0, 14) + '…' : nombre;
+    ejerciciosData.push({ id: nuevoId, nombre, detalle: detalle || 'Personalizado', corto });
+    document.getElementById('new-ex-name').value = '';
+    document.getElementById('new-ex-detail').value = '';
+    renderEjercicios();
+  }
+
+  function renderCalendario() {
+    diasSemana.forEach(dia => {
+      const cont = document.querySelector(`[data-dia-chips="${dia}"]`);
+      if (!cont) return;
+      cont.innerHTML = '';
+      const ejercicios = rutinaSemana[dia] || [];
+      ejercicios.forEach(txt => {
+        const span = document.createElement('span');
+        span.className = 'chip-small';
+        span.textContent = txt;
+        cont.appendChild(span);
+      });
+    });
+  }
+
+  function asignarEjercicioADia(dia) {
+    if (!ejercicioSeleccionadoId) {
+      alert('Primero selecciona un ejercicio del banco.');
+      return;
+    }
+    const ej = ejerciciosData.find(e => e.id === ejercicioSeleccionadoId);
+    if (!ej) return;
+    if (!rutinaSemana[dia]) rutinaSemana[dia] = [];
+    rutinaSemana[dia].push(ej.corto);
+    renderCalendario();
+  }
+
+  // Eventos día
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.day-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const dia = card.getAttribute('data-dia');
+        asignarEjercicioADia(dia);
+      });
+    });
+  });
+
+  // Planes alimenticios
+  let comidasData = [
+    { tipo: 'Desayuno', desc: 'Avena con fruta, yogurt natural, café sin azúcar.', kcal: 450, hora: '08:00' },
+    { tipo: 'Comida', desc: 'Pechuga de pollo, arroz integral, ensalada verde.', kcal: 650, hora: '14:00' },
+    { tipo: 'Cena', desc: 'Pescado a la plancha, verduras al vapor.', kcal: 480, hora: '20:00' },
+    { tipo: 'Snack', desc: 'Frutos secos y manzana.', kcal: 200, hora: '11:30' }
+  ];
+
+  function renderComidas() {
+    const grid = document.getElementById('meal-grid');
+    grid.innerHTML = '';
+    let totalKcal = 0;
+
+    comidasData.forEach(c => {
+      totalKcal += Number(c.kcal) || 0;
+      const card = document.createElement('div');
+      card.className = 'meal-card';
+      card.innerHTML = `
+        <div class="meal-title">${c.tipo}</div>
+        <div class="meal-meta">${c.desc}</div>
+        <div class="meal-meta">~ ${c.kcal} kcal · ${c.hora} h</div>
+      `;
+      grid.appendChild(card);
+    });
+
+    const resKcal = document.getElementById('res-kcal');
+    if (resKcal) {
+      resKcal.textContent = totalKcal + ' kcal';
+    }
+    actualizarEstadoMacros();
+  }
+
+  function agregarComida() {
+    const tipo = document.getElementById('meal-type').value;
+    const desc = document.getElementById('meal-desc').value.trim();
+    const kcal = document.getElementById('meal-kcal').value;
+    const hora = document.getElementById('meal-hora').value || '08:00';
+
+    if (!desc || !kcal) {
+      alert('Escribe descripción y calorías.');
+      return;
+    }
+
+    comidasData.push({ tipo, desc, kcal: Number(kcal), hora });
+    document.getElementById('meal-desc').value = '';
+    document.getElementById('meal-kcal').value = '';
+    renderComidas();
+  }
+
+  // Guardar plan del día
+  function guardarPlanDia() {
+    const hoy = new Date().toISOString().slice(0, 10);
+    try {
+      const key = 'vitaltrack_plan_' + hoy;
+      const payload = {
+        fecha: hoy,
+        dia: document.getElementById('plan-dia-select').value,
+        comidas: comidasData
+      };
+      localStorage.setItem(key, JSON.stringify(payload));
+      alert('Plan del día guardado para ' + hoy + ' (simulado).');
+    } catch (e) {
+      alert('No se pudo guardar el plan (restricciones del navegador).');
+    }
+  }
+
+  // Macros
+  let macrosObjetivo = { kcal: 1780, prot: 110, carb: 190, gras: 55 };
+
+  function cargarMacrosDeStorage() {
+    try {
+      const raw = localStorage.getItem('vitaltrack_macros');
+      if (raw) {
+        const data = JSON.parse(raw);
+        macrosObjetivo = Object.assign(macrosObjetivo, data);
+      }
+    } catch (e) {}
+
+    document.getElementById('res-prot').textContent = macrosObjetivo.prot + ' g';
+    document.getElementById('res-carb').textContent = macrosObjetivo.carb + ' g';
+    document.getElementById('res-gras').textContent = macrosObjetivo.gras + ' g';
+    actualizarEstadoMacros();
+  }
+
+  function abrirMacrosModal() {
+    const modal = document.getElementById('macros-modal');
+    document.getElementById('macros-kcal').value = macrosObjetivo.kcal;
+    document.getElementById('macros-prot').value = macrosObjetivo.prot;
+    document.getElementById('macros-carb').value = macrosObjetivo.carb;
+    document.getElementById('macros-gras').value = macrosObjetivo.gras;
+    modal.style.display = 'flex';
+  }
+
+  function cerrarMacrosModal() {
+    document.getElementById('macros-modal').style.display = 'none';
+  }
+
+  function guardarMacros() {
+    const kcal = Number(document.getElementById('macros-kcal').value || macrosObjetivo.kcal);
+    const prot = Number(document.getElementById('macros-prot').value || macrosObjetivo.prot);
+    const carb = Number(document.getElementById('macros-carb').value || macrosObjetivo.carb);
+    const gras = Number(document.getElementById('macros-gras').value || macrosObjetivo.gras);
+
+    macrosObjetivo = { kcal, prot, carb, gras };
+
+    try {
+      localStorage.setItem('vitaltrack_macros', JSON.stringify(macrosObjetivo));
+    } catch (e) {}
+
+    document.getElementById('res-prot').textContent = prot + ' g';
+    document.getElementById('res-carb').textContent = carb + ' g';
+    document.getElementById('res-gras').textContent = gras + ' g';
+
+    cerrarMacrosModal();
+    actualizarEstadoMacros();
+  }
+
+  function actualizarEstadoMacros() {
+    const resKcalText = document.getElementById('res-kcal').textContent;
+    const actualKcal = Number(resKcalText.replace(/[^\d]/g, '')) || 0;
+    const objetivo = macrosObjetivo.kcal;
+    const estadoSpan = document.getElementById('res-estado');
+
+    let estado = '';
+    let clase = 'tag-status';
+
+    if (actualKcal === 0) {
+      estado = 'Plan vacío';
+      clase = 'tag-status inactive';
+    } else if (Math.abs(actualKcal - objetivo) <= 100) {
+      estado = 'Dentro del objetivo';
+      clase = 'tag-status';
+    } else if (actualKcal > objetivo + 100) {
+      estado = 'Por encima del objetivo';
+      clase = 'tag-status inactive';
+    } else {
+      estado = 'Por debajo del objetivo';
+      clase = 'tag-status';
+    }
+
+    estadoSpan.textContent = estado;
+    estadoSpan.className = clase;
+  }
+
+  // Chat
+  function enviarMensaje() {
+    const input = document.getElementById('chat-input');
+    const cont = document.getElementById('chat-messages');
+    const txt = input.value.trim();
+    if (!txt) return;
+    const div = document.createElement('div');
+    div.className = 'msg admin';
+    div.textContent = txt;
+    cont.appendChild(div);
+    input.value = '';
+    cont.scrollTop = cont.scrollHeight;
+  }
+
+  // Perfil
+  function inicialesDeNombre(nombre) {
+    if (!nombre) return 'AD';
+    return nombre
+      .trim()
+      .split(' ')
+      .filter(Boolean)
+      .map(p => p[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  }
+
+  function cargarRolYPerfil() {
+    try {
+      const savedRole = localStorage.getItem('vitaltrack_role');
+      if (savedRole) {
+        document.getElementById('sidebar-role').textContent = savedRole;
+        document.getElementById('top-role').textContent = savedRole;
+        const selRol = document.getElementById('perfil-rol');
+        if (selRol) selRol.value = savedRole;
+      }
+
+      const savedPerfilRaw = localStorage.getItem('vitaltrack_perfil');
+      let perfil = {
+        nombre: 'Admin Demo',
+        correo: 'admin@vitaltrack.com',
+        rol: savedRole || 'Administrador',
+        centro: '',
+        ciudad: '',
+        foto: '',
+        modo: 'claro',
+        unidad: 'kg'
+      };
+      if (savedPerfilRaw) {
+        perfil = Object.assign(perfil, JSON.parse(savedPerfilRaw));
+      }
+
+      document.getElementById('perfil-nombre').value = perfil.nombre;
+      document.getElementById('perfil-correo').value = perfil.correo;
+      document.getElementById('perfil-rol').value = perfil.rol;
+      document.getElementById('perfil-centro').value = perfil.centro;
+      document.getElementById('perfil-ciudad').value = perfil.ciudad;
+      document.getElementById('perfil-foto').value = perfil.foto;
+      document.getElementById('perfil-modo').value = perfil.modo;
+      document.getElementById('perfil-unidad').value = perfil.unidad;
+
+      document.getElementById('perfil-resumen-nombre').textContent = perfil.nombre;
+      document.getElementById('perfil-resumen-rol').textContent = perfil.rol + ' · VitalTrack';
+      document.getElementById('perfil-resumen-correo').textContent = perfil.correo;
+      document.getElementById('perfil-resumen-ciudad').textContent = perfil.ciudad || '—';
+      document.getElementById('perfil-resumen-unidad').textContent = perfil.unidad;
+      document.getElementById('perfil-resumen-modo').textContent =
+        perfil.modo === 'oscuro' ? 'Oscuro (decorativo)' : 'Claro';
+      document.getElementById('perfil-resumen-centro').textContent =
+        perfil.centro || 'Centro no configurado';
+
+      const ini = inicialesDeNombre(perfil.nombre);
+      document.getElementById('perfil-avatar').textContent = ini;
+      document.getElementById('avatar-iniciales').textContent = ini;
+      document.getElementById('sidebar-name').textContent = perfil.nombre;
+
+    } catch (e) {}
+  }
+
+  function guardarPerfil() {
+    const nombre = document.getElementById('perfil-nombre').value.trim() || 'Admin Demo';
+    const correo = document.getElementById('perfil-correo').value.trim() || 'admin@vitaltrack.com';
+    const rol = document.getElementById('perfil-rol').value;
+    const centro = document.getElementById('perfil-centro').value.trim();
+    const ciudad = document.getElementById('perfil-ciudad').value.trim();
+    const foto = document.getElementById('perfil-foto').value.trim();
+    const modo = document.getElementById('perfil-modo').value;
+    const unidad = document.getElementById('perfil-unidad').value;
+
+    const perfil = { nombre, correo, rol, centro, ciudad, foto, modo, unidad };
+
+    try {
+      localStorage.setItem('vitaltrack_perfil', JSON.stringify(perfil));
+      localStorage.setItem('vitaltrack_role', rol);
+    } catch (e) {}
+
+    cargarRolYPerfil();
+    alert('Perfil actualizado (simulado).');
+  }
+
+  function restablecerPerfil() {
+    localStorage.removeItem('vitaltrack_perfil');
+    cargarRolYPerfil();
+    alert('Perfil restablecido a valores de demo.');
+  }
+
+  // Cerrar sesión
+  function cerrarSesion() {
+    try {
+      localStorage.removeItem('vitaltrack_role');
+      localStorage.removeItem('vitaltrack_macros');
+      localStorage.removeItem('vitaltrack_perfil');
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('vitaltrack_plan_')) localStorage.removeItem(k);
+      });
+    } catch (e) {}
+    window.location.href = 'index.html';
+  }
+
+  // Init
+  document.addEventListener('DOMContentLoaded', () => {
+    renderUsuarios();
+    renderEjercicios();
+    renderCalendario();
+    renderComidas();
+    cargarMacrosDeStorage();
+    cargarRolYPerfil();
+  });
+</script>
+
+</body>
+</html>

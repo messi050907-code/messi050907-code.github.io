@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>VitalTrack | Panel Entrenador</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #1f9f75;
+      --primary-dark: #157357;
+      --bg: #f3f4f6;
+      --sidebar-bg: #020617;
+      --sidebar-soft: #0b1120;
+      --card-bg: #ffffff;
+      --border-soft: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      width: 100%;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: radial-gradient(circle at 0 0, #064e3b, #020617);
+      color: #e5e7eb;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 4px 0 25px rgba(15, 23, 42, 0.5);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-logo-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #bbf7d0, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #022c22;
+      box-shadow: 0 10px 25px rgba(22, 163, 74, 0.55);
+    }
+
+    .sidebar-logo-title {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-size: 18px;
+    }
+
+    .sidebar-logo-sub {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #9ca3af;
+      margin: 10px 4px 4px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-item {
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #d1d5db;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.14s ease, border 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    }
+
+    .sidebar-item span.icon {
+      font-size: 16px;
+      width: 18px;
+      text-align: center;
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border-color: rgba(16, 185, 129, 0.7);
+      color: #ecfdf5;
+      transform: translateX(2px);
+      box-shadow: 0 12px 25px rgba(16, 185, 129, 0.45);
+    }
+
+    .sidebar-item:hover:not(.active) {
+      background: var(--sidebar-soft);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: #9ca3af;
+      border-top: 1px solid rgba(55, 65, 81, 0.9);
+      padding-top: 10px;
+    }
+
+    .sidebar-user {
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      padding: 2px 8px;
+      font-size: 11px;
+      color: #e5e7eb;
+    }
+
+    .sidebar-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-small {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #f9fafb;
+    }
+
+    /* MAIN */
+    .main {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left h1 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .topbar-left p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .pill strong {
+      color: var(--text);
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-main {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 9px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .card-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    .layout-two {
+      display: grid;
+      grid-template-columns: 1.6fr 1.4fr;
+      gap: 12px;
+    }
+
+    .recent-list {
+      list-style: none;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px dashed #e5e7eb;
+      padding-bottom: 4px;
+    }
+
+    .recent-main {
+      max-width: 270px;
+    }
+
+    .recent-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .recent-desc {
+      color: var(--muted);
+    }
+
+    .recent-meta {
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    /* TABLAS */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    tr:hover td {
+      background: #f3f4ff;
+    }
+
+    .tag-status {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .tag-status.riesgo {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .btn-xs {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      background: #f9fafb;
+      margin-right: 4px;
+    }
+
+    .btn-xs.primary {
+      border-color: rgba(59, 130, 246, 0.7);
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .filters-row input,
+    .filters-row select {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 4px 8px;
+      font-size: 12px;
+      background: #ffffff;
+    }
+
+    /* COMUNICACIÓN */
+    .comm-layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1.2fr;
+      gap: 12px;
+    }
+
+    .chat-box {
+      border-radius: 18px;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      height: 270px;
+    }
+
+    .chat-header {
+      font-size: 12px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 6px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .msg.entrenador {
+      align-self: flex-end;
+      background: #22c55e;
+      color: #022c22;
+    }
+
+    .msg.cliente {
+      align-self: flex-start;
+      background: #111827;
+      border: 1px solid #4b5563;
+    }
+
+    .chat-input-row {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      padding: 5px 8px;
+      font-size: 12px;
+      background: #020617;
+      color: #e5e7eb;
+    }
+
+    .chat-input-row button {
+      border-radius: 999px;
+      border: none;
+      padding: 6px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+    }
+
+    .board {
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      padding: 10px 11px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .board-note {
+      border-radius: 14px;
+      padding: 6px 8px;
+      background: #f9fafb;
+      border-left: 3px solid #22c55e;
+    }
+
+    .board-note.red {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .board-note-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .board-note-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* PERFIL ENTRENADOR */
+    .perfil-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1.2fr;
+      gap: 12px;
+    }
+
+    .perfil-field {
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .perfil-field label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .perfil-field input,
+    .perfil-field select,
+    .perfil-field textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #f9fafb;
+    }
+
+    .perfil-field textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .perfil-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .perfil-resumen-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .perfil-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #a7f3d0, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #064e3b;
+    }
+
+    .perfil-resumen-list {
+      list-style: none;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .perfil-resumen-list li {
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .perfil-tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    /* MODAL FICHA CLIENTE */
+    .ficha-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .ficha-overlay.active {
+      display: flex;
+    }
+
+    .ficha-modal {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+      padding: 14px 16px 16px;
+      border: 1px solid #e5e7eb;
+      font-size: 13px;
+    }
+
+    .ficha-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .ficha-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .ficha-chip {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .ficha-body {
+      margin-top: 4px;
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr;
+      gap: 8px;
+    }
+
+    .ficha-body dl {
+      margin: 0;
+    }
+
+    .ficha-body dt {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .ficha-body dd {
+      margin: 0 0 4px;
+      font-size: 13px;
+    }
+
+    .ficha-notes {
+      margin-top: 6px;
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 6px 8px;
+      border-left: 3px solid #22c55e;
+      font-size: 12px;
+    }
+
+    .ficha-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .ficha-footer button {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 5px 9px;
+      background: #f9fafb;
+      cursor: pointer;
+    }
+
+    .ficha-footer button.primary {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    @media (max-width: 1000px) {
+      .layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+      .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .layout-two,
+      .comm-layout,
+      .perfil-layout {
+        grid-template-columns: minmax(0,1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 8px;
+      }
+      .sidebar-menu {
+        flex-direction: row;
+        flex-wrap: nowrap;
+      }
+      .sidebar-footer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-circle">V</div>
+        <div>
+          <div class="sidebar-logo-title">VitalTrack</div>
+          <div class="sidebar-logo-sub">Panel entrenador</div>
+        </div>
+      </div>
+      <div class="sidebar-section-label">Módulos</div>
+      <ul class="sidebar-menu">
+        <li class="sidebar-item active" data-section="dashboard">
+          <span class="icon">📊</span> Dashboard
+        </li>
+        <li class="sidebar-item" data-section="clientes">
+          <span class="icon">👥</span> Mis clientes
+        </li>
+        <li class="sidebar-item" data-section="rutinas">
+          <span class="icon">🏋️</span> Rutinas
+        </li>
+        <li class="sidebar-item" data-section="planes">
+          <span class="icon">🥗</span> Planes alimenticios
+        </li>
+        <li class="sidebar-item" data-section="comunicacion">
+          <span class="icon">💬</span> Comunicación
+        </li>
+        <li class="sidebar-item" data-section="perfil">
+          <span class="icon">👤</span> Perfil
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sidebar-name">Entrenador Demo</div>
+      <div class="sidebar-tag">
+        <span class="sidebar-dot"></span>
+        <span>Entrenador</span>
+      </div>
+      <div style="margin-top:6px;">VitalTrack · 2025</div>
+      <div style="margin-top:8px;">
+        <button class="btn-small" style="width:100%;background:#dc2626;color:#f9fafb;border-color:#b91c1c;"
+                onclick="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Panel del entrenador</h1>
+        <p>Gestiona tus clientes, sus rutinas, planes de alimentación y comunicación diaria.</p>
+      </div>
+      <div class="topbar-right">
+        <div class="pill">
+          Rol: <strong>Entrenador</strong>
+        </div>
+        <div class="pill">
+          Hoy: <strong id="today-label">—</strong>
+        </div>
+        <div class="avatar" id="avatar-iniciales">EN</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD ENTRENADOR -->
+    <section id="section-dashboard" class="section active">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Resumen de hoy</div>
+          <div class="section-subtitle">
+            Vista rápida de tus clientes, sesiones agendadas y tareas pendientes.
+          </div>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-title">Mis clientes activos</div>
+          <div class="card-value">24</div>
+          <div class="card-meta">
+            <span class="badge">+3 esta semana</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Sesiones programadas hoy</div>
+          <div class="card-value">6</div>
+          <div class="card-meta">Entre 7:00 y 20:00 h</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Rutinas por revisar</div>
+          <div class="card-value">3</div>
+          <div class="card-meta">Clientes que enviaron feedback</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Mensajes sin responder</div>
+          <div class="card-value">4</div>
+          <div class="card-meta">Prioriza a quienes llevan más de 24 h</div>
+        </div>
+      </div>
+
+      <div class="layout-two">
+        <div class="card">
+          <div class="section-title-row">
+            <div>
+              <div class="section-title" style="font-size:14px;">Agenda del día</div>
+              <div class="section-subtitle">
+                Próximas sesiones 1:1 y de grupo.
+              </div>
+            </div>
+          </div>
+          <table>
+            <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Cliente / Grupo</th>
+              <th>Tipo</th>
+              <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td>07:00</td>
+              <td>Juan Pérez</td>
+              <td>Fuerza · Piernas</td>
+              <td><span class="tag-status">Confirmada</span></td>
+            </tr>
+            <tr>
+              <td>09:30</td>
+              <td>Grupo Principiantes A</td>
+              <td>Full body · 45 min</td>
+              <td><span class="tag-status">Confirmada</span></td>
+            </tr>
+            <tr>
+              <td>12:00</td>
+              <td>Ana López</td>
+              <td>Zona media · Core</td>
+              <td><span class="tag-status">Pendiente</span></td>
+            </tr>
+            <tr>
+              <td>17:00</td>
+              <td>Luis R.</td>
+              <td>Cardio moderado</td>
+              <td><span class="tag-status riesgo">Reagendar</span></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="section-title-row">
+            <div>
+              <div class="section-title" style="font-size:14px;">Actividades recientes</div>
+              <div class="section-subtitle">
+                Lo último que has hecho con tus clientes.
+              </div>
+            </div>
+          </div>
+          <ul class="recent-list">
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">✓ Rutina completada · Juan Pérez</div>
+                <div class="recent-desc">
+                  Marcó como completada la rutina de fuerza de hoy y agregó comentarios sobre fatiga en rodillas.
+                </div>
+              </div>
+              <span class="recent-meta">hace 20 min</span>
+            </li>
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">🥗 Plan ajustado · Ana López</div>
+                <div class="recent-desc">
+                  Se cambiaron sus colaciones para aumentar proteína y reducir azúcares simples.
+                </div>
+              </div>
+              <span class="recent-meta">hace 1 h</span>
+            </li>
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">📩 Mensaje enviado a grupo Principiantes</div>
+                <div class="recent-desc">
+                  Recordatorio de hidratación y estiramientos después de la sesión de mañana.
+                </div>
+              </div>
+              <span class="recent-meta">hace 3 h</span>
+            </li>
+            <li class="recent-item">
+              <div class="recent-main">
+                <div class="recent-title">⚠ Cliente inactivo · Luis R.</div>
+                <div class="recent-desc">
+                  Lleva 14 días sin registrar asistencia. Recomendado enviar seguimiento personalizado.
+                </div>
+              </div>
+              <span class="recent-meta">ayer</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIS CLIENTES -->
+    <section id="section-clientes" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Mis clientes</div>
+          <div class="section-subtitle">
+            Lista de las personas que tienes asignadas y su estado actual.
+          </div>
+        </div>
+        <button class="btn-main" onclick="alert('Simulado: agregar nuevo cliente asignado')">
+          + Asignar nuevo cliente
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div>Búsqueda:
+          <input type="text" id="filtro-clientes" placeholder="Nombre o correo" oninput="filtrarClientes()">
+        </div>
+        <div>Estado:
+          <select id="filtro-estado" onchange="filtrarClientes()">
+            <option value="">Todos</option>
+            <option value="Activo">Activo</option>
+            <option value="En pausa">En pausa</option>
+            <option value="Riesgo">En riesgo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Objetivo</th>
+            <th>Estado</th>
+            <th>Progreso</th>
+            <th>Acciones</th>
+          </tr>
+          </thead>
+          <tbody id="tabla-clientes">
+          <!-- JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RUTINAS -->
+    <section id="section-rutinas" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Rutinas de mis clientes</div>
+          <div class="section-subtitle">
+            Visualiza y ajusta las rutinas asignadas a cada cliente.
+          </div>
+        </div>
+        <button class="btn-main" onclick="alert('Simulado: guardar cambios de rutinas')">
+          Guardar cambios
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div>Cliente:
+          <select id="rutinas-cliente" onchange="cambiarRutinasCliente()">
+            <option value="Juan Pérez">Juan Pérez</option>
+            <option value="Ana López">Ana López</option>
+            <option value="Luis R.">Luis R.</option>
+          </select>
+        </div>
+        <div>Objetivo:
+          <select>
+            <option>Fuerza</option>
+            <option>Hipertrofia</option>
+            <option>Definición</option>
+            <option>Salud general</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+          <tr>
+            <th>Día</th>
+            <th>Ejercicios</th>
+            <th>Series / Reps / Tiempo</th>
+          </tr>
+          </thead>
+          <tbody id="tabla-rutinas">
+          <!-- JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PLANES ALIMENTICIOS ENTRENADOR -->
+    <section id="section-planes" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Planes alimenticios asignados</div>
+          <div class="section-subtitle">
+            Revisa el tipo de plan que lleva cada cliente y haz ajustes rápidos.
+          </div>
+        </div>
+        <button class="btn-main" onclick="alert('Simulado: registrar cambio en nutrición')">
+          Guardar ajustes
+        </button>
+      </div>
+
+      <div class="filters-row">
+        <div>Cliente:
+          <select id="planes-cliente">
+            <option>Juan Pérez</option>
+            <option>Ana López</option>
+            <option>Luis R.</option>
+          </select>
+        </div>
+        <div>Tipo de plan:
+          <select>
+            <option>Déficit suave</option>
+            <option>Mantenimiento</option>
+            <option>Superávit controlado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+          <tr>
+            <th>Tiempo de comida</th>
+            <th>Descripción</th>
+            <th>kcal aprox.</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>Desayuno</td>
+            <td>Avena con leche, plátano y huevo revuelto.</td>
+            <td>450</td>
+          </tr>
+          <tr>
+            <td>Comida</td>
+            <td>Pechuga de pollo, arroz integral y ensalada verde.</td>
+            <td>650</td>
+          </tr>
+          <tr>
+            <td>Cena</td>
+            <td>Pescado a la plancha con verduras al vapor.</td>
+            <td>480</td>
+          </tr>
+          <tr>
+            <td>Snack</td>
+            <td>Yogurt griego y frutos secos.</td>
+            <td>200</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- COMUNICACION -->
+    <section id="section-comunicacion" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Comunicación con clientes</div>
+          <div class="section-subtitle">
+            Responde dudas, manda recordatorios y refuerza la motivación.
+          </div>
+        </div>
+        <button class="btn-main" onclick="alert('Simulado: enviar mensaje grupal')">
+          Enviar mensaje grupal
+        </button>
+      </div>
+
+      <div class="comm-layout">
+        <div class="chat-box">
+          <div class="chat-header">
+            <div>Chat con <strong id="chat-cliente-nombre">Juan Pérez</strong></div>
+            <div style="font-size:11px;color:#9ca3af;">Simulación</div>
+          </div>
+          <div class="chat-messages" id="chat-messages">
+            <!-- mensajes via JS -->
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Escribe un mensaje (simulado)...">
+            <button onclick="enviarMensaje()">Enviar</button>
+          </div>
+        </div>
+
+        <div class="board">
+          <div class="section-title" style="font-size:14px;">Notas rápidas</div>
+
+          <div class="board-note">
+            <div class="board-note-title">Revisar técnica de sentadillas · Grupo Principiantes</div>
+            <div class="board-note-meta">Próxima sesión</div>
+            <div>Enfocarse en postura de espalda y profundidad segura.</div>
+          </div>
+
+          <div class="board-note red">
+            <div class="board-note-title">Lesión ligera · Ana López</div>
+            <div class="board-note-meta">Cuidado con rodilla derecha</div>
+            <div>Evitar saltos y movimientos de alto impacto durante 2 semanas.</div>
+          </div>
+
+          <div class="board-note">
+            <div class="board-note-title">Seguimiento de hábitos</div>
+            <div class="board-note-meta">Semana actual</div>
+            <div>Preguntar por sueño y estrés a los clientes con bajo rendimiento.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFIL ENTRENADOR -->
+    <section id="section-perfil" class="section">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">Perfil del entrenador</div>
+          <div class="section-subtitle">
+            Ajusta tus datos, especialidades y horarios de atención.
+          </div>
+        </div>
+      </div>
+
+      <div class="perfil-layout">
+        <div class="card">
+          <div class="perfil-field">
+            <label>Nombre completo</label>
+            <input type="text" id="perfil-nombre" placeholder="Ej. Omar Oswaldo">
+          </div>
+          <div class="perfil-field">
+            <label>Correo</label>
+            <input type="email" id="perfil-correo" placeholder="entrenador@vitaltrack.com">
+          </div>
+          <div class="perfil-field">
+            <label>Especialidad</label>
+            <input type="text" id="perfil-especialidad" placeholder="Ej. Fuerza e hipertrofia, pérdida de peso">
+          </div>
+          <div class="perfil-field">
+            <label>Horarios de atención</label>
+            <textarea id="perfil-horario" placeholder="Ej. L-V 7:00–12:00 y 16:00–20:00"></textarea>
+          </div>
+          <div class="perfil-actions">
+            <button class="btn-small" style="background:#e5fdf4;border-color:#16a34a;"
+                    onclick="guardarPerfil()">
+              Guardar perfil
+            </button>
+            <button class="btn-small" onclick="restablecerPerfil()">Restablecer</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="perfil-resumen-header">
+            <div class="perfil-avatar" id="perfil-avatar">EN</div>
+            <div>
+              <div id="perfil-resumen-nombre" style="font-weight:600;">Entrenador Demo</div>
+              <div id="perfil-resumen-especialidad" style="font-size:12px;color:var(--muted);">
+                Especialidad aún no definida
+              </div>
+            </div>
+          </div>
+
+          <span class="perfil-tag" id="perfil-resumen-horario">
+            Horario no configurado
+          </span>
+
+          <ul class="perfil-resumen-list">
+            <li><strong>Correo: </strong><span id="perfil-resumen-correo">entrenador@vitaltrack.com</span></li>
+            <li><strong>Clientes asignados: </strong>24 (simulado)</li>
+            <li><strong>Objetivo personal: </strong>Ofrecer seguimiento cercano y sostenible.</li>
+          </ul>
+
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+            Este perfil se guarda solo en este navegador (simulado con <code>localStorage</code>)
+            para que puedas mostrar tus datos en la presentación.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL FICHA CLIENTE -->
+<div class="ficha-overlay" id="ficha-overlay">
+  <div class="ficha-modal">
+    <div class="ficha-header">
+      <div>
+        <div class="ficha-name" id="ficha-nombre">Cliente</div>
+        <div class="section-subtitle" id="ficha-objetivo">Objetivo</div>
+      </div>
+      <span class="ficha-chip" id="ficha-estado">Activo</span>
+    </div>
+    <div class="ficha-body">
+      <dl>
+        <dt>Edad</dt>
+        <dd id="ficha-edad">—</dd>
+        <dt>Estatura</dt>
+        <dd id="ficha-estatura">—</dd>
+        <dt>Peso actual</dt>
+        <dd id="ficha-peso">—</dd>
+        <dt>IMC aprox.</dt>
+        <dd id="ficha-imc">—</dd>
+      </dl>
+      <dl>
+        <dt>Sesiones por semana</dt>
+        <dd id="ficha-sesiones">—</dd>
+        <dt>Tiempo en el programa</dt>
+        <dd id="ficha-tiempo">—</dd>
+        <dt>Riesgo / seguimiento</dt>
+        <dd id="ficha-riesgo">—</dd>
+      </dl>
+    </div>
+    <div class="ficha-notes" id="ficha-notas">
+      Notas del entrenador sobre hábitos, lesiones y motivación.
+    </div>
+    <div class="ficha-footer">
+      <button onclick="cerrarFicha()">Cerrar</button>
+      <button class="primary" onclick="irAlChatDesdeFicha()">Abrir chat</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navegación entre secciones
+  const sidebarItems = document.querySelectorAll('.sidebar-item');
+  const sections = document.querySelectorAll('.section');
+
+  function irASeccion(nombre) {
+    sidebarItems.forEach(i => {
+      i.classList.toggle('active', i.getAttribute('data-section') === nombre);
+    });
+    sections.forEach(sec => {
+      sec.classList.toggle('active', sec.id === 'section-' + nombre);
+    });
+  }
+
+  sidebarItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const target = item.getAttribute('data-section');
+      irASeccion(target);
+    });
+  });
+
+  // Fecha de hoy
+  function setTodayLabel() {
+    const span = document.getElementById('today-label');
+    const hoy = new Date();
+    const opciones = { day: '2-digit', month: '2-digit', year: 'numeric' };
+    span.textContent = hoy.toLocaleDateString('es-MX', opciones);
+  }
+
+  // Datos de clientes (para tabla + ficha)
+  const clientesBase = [
+    { nombre: 'Juan Pérez', objetivo: 'Pérdida de peso', estado: 'Activo', progreso: '72%' },
+    { nombre: 'Ana López', objetivo: 'Definición ligera', estado: 'Activo', progreso: '81%' },
+    { nombre: 'Luis R.', objetivo: 'Mejorar condición general', estado: 'Riesgo', progreso: '35%' },
+    { nombre: 'María Torres', objetivo: 'Hipertrofia', estado: 'En pausa', progreso: '54%' }
+  ];
+
+  const clientesDetalle = {
+    'Juan Pérez': {
+      edad: '29 años',
+      estatura: '1.72 m',
+      peso: '88 kg',
+      imc: '29.7 (sobrepeso moderado)',
+      sesiones: '3 veces por semana',
+      tiempo: '3 meses',
+      riesgo: 'Fatiga en rodillas al hacer sentadilla pesada.',
+      notas: 'Objetivo principal: bajar grasa y mejorar resistencia. Responde bien a cardio moderado e intervalos cortos.'
+    },
+    'Ana López': {
+      edad: '25 años',
+      estatura: '1.60 m',
+      peso: '58 kg',
+      imc: '22.7 (normal)',
+      sesiones: '4 veces por semana',
+      tiempo: '5 meses',
+      riesgo: 'Lesión ligera en rodilla derecha (evitar impactos).',
+      notas: 'Busca definición ligera y tonificar tren inferior. Muy constante con el plan de alimentación.'
+    },
+    'Luis R.': {
+      edad: '35 años',
+      estatura: '1.78 m',
+      peso: '95 kg',
+      imc: '30.0 (límite obesidad)',
+      sesiones: '2 veces por semana (recomendado 3)',
+      tiempo: '1 mes',
+      riesgo: 'Inactivo 14 días, requiere seguimiento cercano.',
+      notas: 'Se recomienda enfoque en salud general, caminar y movilidad, antes de cargas pesadas.'
+    },
+    'María Torres': {
+      edad: '22 años',
+      estatura: '1.65 m',
+      peso: '62 kg',
+      imc: '22.8 (normal)',
+      sesiones: '5 veces por semana',
+      tiempo: '6 meses',
+      riesgo: 'Sin riesgo actual. Vigilar fatiga acumulada.',
+      notas: 'Interesada en hipertrofia. Muy disciplinada, registrar progresos de fuerza cada 4 semanas.'
+    }
+  };
+
+  function renderClientes() {
+    const tbody = document.getElementById('tabla-clientes');
+    const text = (document.getElementById('filtro-clientes')?.value || '').toLowerCase();
+    const estado = document.getElementById('filtro-estado')?.value || '';
+    tbody.innerHTML = '';
+
+    clientesBase.forEach(c => {
+      let visible = true;
+      if (text && !c.nombre.toLowerCase().includes(text)) visible = false;
+      if (estado) {
+        if (estado === 'Riesgo' && c.estado !== 'Riesgo') visible = false;
+        if (estado === 'Activo' && c.estado !== 'Activo') visible = false;
+        if (estado === 'En pausa' && c.estado !== 'En pausa') visible = false;
+      }
+      if (!visible) return;
+
+      const tr = document.createElement('tr');
+
+      const tdNombre = document.createElement('td');
+      tdNombre.textContent = c.nombre;
+
+      const tdObj = document.createElement('td');
+      tdObj.textContent = c.objetivo;
+
+      const tdEstado = document.createElement('td');
+      const spanEst = document.createElement('span');
+      spanEst.className = 'tag-status' + (c.estado === 'Riesgo' ? ' riesgo' : '');
+      spanEst.textContent = c.estado === 'Riesgo' ? 'En riesgo' : c.estado;
+      tdEstado.appendChild(spanEst);
+
+      const tdProg = document.createElement('td');
+      tdProg.textContent = c.progreso;
+
+      const tdAcc = document.createElement('td');
+
+      const btnFicha = document.createElement('button');
+      btnFicha.className = 'btn-xs primary';
+      btnFicha.textContent = 'Ver ficha';
+      btnFicha.onclick = () => abrirFichaCliente(c.nombre);
+
+      const btnChat = document.createElement('button');
+      btnChat.className = 'btn-xs';
+      btnChat.textContent = 'Chat';
+      btnChat.onclick = () => abrirChatConCliente(c.nombre);
+
+      tdAcc.appendChild(btnFicha);
+      tdAcc.appendChild(btnChat);
+
+      tr.appendChild(tdNombre);
+      tr.appendChild(tdObj);
+      tr.appendChild(tdEstado);
+      tr.appendChild(tdProg);
+      tr.appendChild(tdAcc);
+
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filtrarClientes() {
+    renderClientes();
+  }
+
+  // Rutinas simuladas
+  const rutinasPorCliente = {
+    'Juan Pérez': [
+      { dia: 'Lunes', ejercicios: 'Sentadillas, prensa, zancadas', detalle: '4x10 · 70% 1RM' },
+      { dia: 'Miércoles', ejercicios: 'Caminadora, elíptica', detalle: '30 min cardio moderado' },
+      { dia: 'Viernes', ejercicios: 'Peso muerto rumano, puente de glúteo', detalle: '3x12' }
+    ],
+    'Ana López': [
+      { dia: 'Lunes', ejercicios: 'Circuito full body', detalle: '3 vueltas · 12 reps' },
+      { dia: 'Jueves', ejercicios: 'Core y estabilidad', detalle: '4 ejercicios · 3x30s' }
+    ],
+    'Luis R.': [
+      { dia: 'Martes', ejercicios: 'Caminar en banda', detalle: '20 min suave' },
+      { dia: 'Sábado', ejercicios: 'Estiramientos y movilidad', detalle: '20 min' }
+    ],
+    'María Torres': [
+      { dia: 'Lunes', ejercicios: 'Press banca, remo, aperturas', detalle: '4x8–10' },
+      { dia: 'Miércoles', ejercicios: 'Sentadilla, peso muerto, hip thrust', detalle: '4x8–10' },
+      { dia: 'Viernes', ejercicios: 'Hombro y brazos', detalle: '3–4 ejercicios · 3x12' }
+    ]
+  };
+
+  function renderRutinas(cliente) {
+    const tbody = document.getElementById('tabla-rutinas');
+    tbody.innerHTML = '';
+    const lista = rutinasPorCliente[cliente] || [];
+    lista.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.dia}</td>
+        <td>${r.ejercicios}</td>
+        <td>${r.detalle}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function cambiarRutinasCliente() {
+    const cli = document.getElementById('rutinas-cliente').value;
+    renderRutinas(cli);
+  }
+
+  // --- CHAT FUNCIONAL POR CLIENTE ---
+  let chatClienteActual = 'Juan Pérez';
+
+  const conversacionesDemo = {
+    'Juan Pérez': [
+      { de: 'cliente', texto: 'Profe, hoy me sentí muy cansado, ¿bajamos un poco el peso?' },
+      { de: 'entrenador', texto: 'Claro, mañana ajustamos a un 70% y vemos cómo te sientes.' },
+      { de: 'cliente', texto: 'Perfecto, gracias 🙌' }
+    ],
+    'Ana López': [
+      { de: 'cliente', texto: 'Hola, ¿puedo cambiar la colación de la tarde?' },
+      { de: 'entrenador', texto: 'Sí, podemos cambiarla por yogurt griego con fruta. Te lo ajusto en el plan.' }
+    ],
+    'Luis R.': [
+      { de: 'entrenador', texto: 'Hola Luis, vi que no has registrado entrenamientos esta semana. ¿Todo bien?' },
+      { de: 'cliente', texto: 'Sí profe, he tenido mucho trabajo, pero quiero retomar.' },
+      { de: 'entrenador', texto: 'Perfecto, empecemos suave con caminatas y movilidad, ¿te parece?' }
+    ],
+    'María Torres': [
+      { de: 'cliente', texto: '¿Podemos subir un poco el peso en sentadilla mañana?' },
+      { de: 'entrenador', texto: 'Claro, probamos con un 5–10% más y revisamos técnica primero.' }
+    ]
+  };
+
+  function renderChat(cliente) {
+    chatClienteActual = cliente;
+    const nombreSpan = document.getElementById('chat-cliente-nombre');
+    const cont = document.getElementById('chat-messages');
+    nombreSpan.textContent = cliente;
+    cont.innerHTML = '';
+
+    const conv = conversacionesDemo[cliente] || [];
+    conv.forEach(msg => {
+      const div = document.createElement('div');
+      div.className = 'msg ' + (msg.de === 'entrenador' ? 'entrenador' : 'cliente');
+      div.textContent = msg.texto;
+      cont.appendChild(div);
+    });
+    cont.scrollTop = cont.scrollHeight;
+  }
+
+  function enviarMensaje() {
+    const input = document.getElementById('chat-input');
+    const cont = document.getElementById('chat-messages');
+    const txt = input.value.trim();
+    if (!txt) return;
+    const div = document.createElement('div');
+    div.className = 'msg entrenador';
+    div.textContent = txt;
+    cont.appendChild(div);
+    input.value = '';
+    cont.scrollTop = cont.scrollHeight;
+
+    // También lo guardamos en la conversación demo para que no se pierda si cambias de cliente
+    if (!conversacionesDemo[chatClienteActual]) {
+      conversacionesDemo[chatClienteActual] = [];
+    }
+    conversacionesDemo[chatClienteActual].push({ de: 'entrenador', texto: txt });
+  }
+
+  function abrirChatConCliente(nombre) {
+    irASeccion('comunicacion');
+    renderChat(nombre);
+  }
+
+  // --- FICHA CLIENTE (MODAL) ---
+  let fichaClienteActual = null;
+
+  function abrirFichaCliente(nombre) {
+    fichaClienteActual = nombre;
+    const datosBase = clientesBase.find(c => c.nombre === nombre);
+    const det = clientesDetalle[nombre] || {};
+
+    document.getElementById('ficha-nombre').textContent = nombre;
+    document.getElementById('ficha-objetivo').textContent =
+      datosBase ? datosBase.objetivo : 'Objetivo no registrado';
+    document.getElementById('ficha-estado').textContent =
+      datosBase ? (datosBase.estado === 'Riesgo' ? 'En riesgo' : datosBase.estado) : '—';
+    const chip = document.getElementById('ficha-estado');
+    chip.style.background = datosBase && datosBase.estado === 'Riesgo' ? '#fef2f2' : '#ecfdf5';
+    chip.style.color = datosBase && datosBase.estado === 'Riesgo' ? '#b91c1c' : '#166534';
+
+    document.getElementById('ficha-edad').textContent = det.edad || '—';
+    document.getElementById('ficha-estatura').textContent = det.estatura || '—';
+    document.getElementById('ficha-peso').textContent = det.peso || '—';
+    document.getElementById('ficha-imc').textContent = det.imc || '—';
+    document.getElementById('ficha-sesiones').textContent = det.sesiones || '—';
+    document.getElementById('ficha-tiempo').textContent = det.tiempo || '—';
+    document.getElementById('ficha-riesgo').textContent = det.riesgo || '—';
+    document.getElementById('ficha-notas').textContent =
+      det.notas || 'Sin notas específicas del entrenador todavía.';
+
+    document.getElementById('ficha-overlay').classList.add('active');
+  }
+
+  function cerrarFicha() {
+    document.getElementById('ficha-overlay').classList.remove('active');
+  }
+
+  function irAlChatDesdeFicha() {
+    if (fichaClienteActual) {
+      cerrarFicha();
+      abrirChatConCliente(fichaClienteActual);
+    }
+  }
+
+  // Cerrar modal si dan click fuera
+  document.getElementById('ficha-overlay').addEventListener('click', function(e) {
+    if (e.target === this) {
+      cerrarFicha();
+    }
+  });
+
+  // Perfil entrenador
+  function inicialesDeNombre(nombre) {
+    if (!nombre) return 'EN';
+    return nombre
+      .trim()
+      .split(' ')
+      .filter(Boolean)
+      .map(p => p[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  }
+
+  function cargarPerfil() {
+    try {
+      const raw = localStorage.getItem('vitaltrack_perfil_entrenador');
+      let perfil = {
+        nombre: 'Entrenador Demo',
+        correo: localStorage.getItem('vitaltrack_last_email') || 'entrenador@vitaltrack.com',
+        especialidad: '',
+        horario: ''
+      };
+      if (raw) perfil = Object.assign(perfil, JSON.parse(raw));
+
+      document.getElementById('perfil-nombre').value = perfil.nombre;
+      document.getElementById('perfil-correo').value = perfil.correo;
+      document.getElementById('perfil-especialidad').value = perfil.especialidad;
+      document.getElementById('perfil-horario').value = perfil.horario;
+
+      document.getElementById('perfil-resumen-nombre').textContent = perfil.nombre;
+      document.getElementById('perfil-resumen-correo').textContent = perfil.correo;
+      document.getElementById('perfil-resumen-especialidad').textContent =
+        perfil.especialidad || 'Especialidad aún no definida';
+      document.getElementById('perfil-resumen-horario').textContent =
+        perfil.horario || 'Horario no configurado';
+
+      const ini = inicialesDeNombre(perfil.nombre);
+      document.getElementById('perfil-avatar').textContent = ini;
+      document.getElementById('avatar-iniciales').textContent = ini;
+      document.getElementById('sidebar-name').textContent = perfil.nombre;
+    } catch (e) {}
+  }
+
+  function guardarPerfil() {
+    const nombre = document.getElementById('perfil-nombre').value.trim() || 'Entrenador Demo';
+    const correo = document.getElementById('perfil-correo').value.trim() || 'entrenador@vitaltrack.com';
+    const especialidad = document.getElementById('perfil-especialidad').value.trim();
+    const horario = document.getElementById('perfil-horario').value.trim();
+
+    const perfil = { nombre, correo, especialidad, horario };
+    try {
+      localStorage.setItem('vitaltrack_perfil_entrenador', JSON.stringify(perfil));
+      localStorage.setItem('vitaltrack_last_email', correo);
+    } catch (e) {}
+    cargarPerfil();
+    alert('Perfil de entrenador actualizado (simulado).');
+  }
+
+  function restablecerPerfil() {
+    localStorage.removeItem('vitaltrack_perfil_entrenador');
+    cargarPerfil();
+    alert('Perfil restablecido a valores de demo.');
+  }
+
+  // Cerrar sesión
+  function cerrarSesion() {
+    try {
+      // Podrías limpiar más cosas si quieres
+    } catch (e) {}
+    window.location.href = 'index.html';
+  }
+
+  // INIT
+  document.addEventListener('DOMContentLoaded', () => {
+    setTodayLabel();
+    renderClientes();
+    cambiarRutinasCliente();
+    cargarPerfil();
+    renderChat('Juan Pérez'); // chat por defecto
+  });
+</script>
+</body>
+</html>
+
